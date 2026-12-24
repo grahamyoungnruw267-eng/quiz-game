@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>初高中知识竞赛</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#1e3a8a,#0f766e);min-height:100vh;color:#111827;display:flex;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;max-width:680px;width:100%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.35);height:fit-content}
+h1{margin:0 0 6px;font-size:28px}.sub{color:#6b7280;margin-bottom:18px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tag{background:#eef2ff;color:#3730a3;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.bar{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:10px 0 20px}.bar i{display:block;height:100%;background:#f59e0b;transition:width .2s linear}
+.q{font-size:21px;font-weight:700;line-height:1.5;margin:14px 0 20px}
+.opt{display:block;width:100%;text-align:left;padding:15px 16px;margin:10px 0;border:2px solid #e5e7eb;border-radius:14px;background:#fff;font-size:17px;cursor:pointer}
+.opt:hover{border-color:#6366f1}.opt.right{background:#dcfce7;border-color:#16a34a}.opt.wrong{background:#fee2e2;border-color:#dc2626}.opt:disabled{cursor:default;color:#111827}
+.explain{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px;margin:16px 0;line-height:1.6;display:none}
+.btn{background:#4f46e5;color:#fff;border:0;padding:14px 26px;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer}
+.btn2{background:#eef2ff;color:#3730a3}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.stat div{background:#f9fafb;border-radius:14px;padding:16px;text-align:center}.stat b{font-size:28px;display:block}
+.wrong-item{border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:10px 0;line-height:1.6}
+@media(max-width:560px){.card{padding:20px}.q{font-size:19px}}
+</style></head><body><main class="card" id="app"></main>
+<script>
+const Q=[
+["初中","语文","《静夜思》的作者是谁？",["杜甫","李白","白居易","王维"],1,"《静夜思》是唐代诗人李白的作品。"],
+["初中","语文","“欲穷千里目，更上一层楼”出自哪首诗？",["《登鹳雀楼》","《望庐山瀑布》","《春晓》","《江雪》"],0,"这是王之涣《登鹳雀楼》中的名句。"],
+["初中","语文","下列词语中没有错别字的是？",["再接再励","迫不急待","再接再厉","一愁莫展"],2,"正确写法是“再接再厉”；其余应为“迫不及待”“一筹莫展”。"],
+["初中","语文","《朝花夕拾》的作者是谁？",["老舍","巴金","茅盾","鲁迅"],3,"《朝花夕拾》是鲁迅的散文集。"],
+["高中","语文","《赤壁赋》的作者是谁？",["苏轼","欧阳修","韩愈","柳宗元"],0,"《赤壁赋》为北宋苏轼所作。"],
+["高中","语文","“落霞与孤鹜齐飞，秋水共长天一色”出自？",["《岳阳楼记》","《滕王阁序》","《醉翁亭记》","《兰亭集序》"],1,"出自王勃《滕王阁序》。"],
+["高中","语文","《红楼梦》的原名是？",["《金陵十二钗》","《情僧录》","《石头记》","《风月宝鉴》"],2,"《红楼梦》原名《石头记》。"],
+["高中","语文","“不为五斗米折腰”说的是谁？",["李白","杜甫","苏轼","陶渊明"],3,"陶渊明不愿为五斗米折腰，辞官归隐。"],
+["初中","数学","|-3| 等于多少？",["-3","3","0","1/3"],1,"负数的绝对值是它的相反数，|-3|=3。"],
+["初中","数学","三角形三个内角的和是？",["90°","270°","180°","360°"],2,"三角形内角和为180°。"],
+["初中","数学","2³ 等于多少？",["6","9","5","8"],3,"2³=2×2×2=8。"],
+["初中","数学","一次函数 y=2x+1 的斜率是？",["2","1","-2","0"],0,"y=kx+b 中 k 为斜率，这里 k=2。"],
+["高中","数学","sin 30° 等于多少？",["√3/2","1/2","1","√2/2"],1,"特殊角三角函数值 sin30°=1/2。"],
+["高中","数学","log₂8 等于多少？",["2","4","3","8"],2,"2³=8，所以 log₂8=3。"],
+["高中","数学","等差数列 1,3,5,… 的第10项是？",["17","21","20","19"],3,"首项1、公差2，第10项=1+9×2=19。"],
+["高中","数学","函数 f(x)=x² 的导数是？",["2x","x","2","x²/2"],0,"幂函数求导：(x²)′=2x。"],
+["初中","英语","apple 的复数形式是？",["applees","apples","apple","appls"],1,"以e结尾的名词复数直接加s：apples。"],
+["初中","英语","He ___ to school every day.",["go","going","goes","gone"],2,"主语He为第三人称单数，一般现在时用goes。"],
+["初中","英语","go 的过去式是？",["goed","goes","gone","went"],3,"go的过去式是went，过去分词是gone。"],
+["初中","英语","big 的比较级是？",["bigger","more big","biggest","biger"],0,"big双写g加er：bigger。"],
+["高中","英语","If I ___ you, I would accept it.",["am","were","was being","be"],1,"与现在事实相反的虚拟语气，be动词用were。"],
+["高中","英语","The book ___ by him yesterday.",["writes","wrote","was written","write"],2,"书被写，用被动语态was written。"],
+["高中","英语","Neither he nor I ___ right.",["are","is","be","am"],3,"neither…nor…连接主语时谓语与靠近的主语I一致，用am。"],
+["高中","英语","___ the rain, we went out.",["Despite","Although","Because","Unless"],0,"Despite后接名词短语；Although后接句子。"],
+["初中","物理","真空中光速约为？",["3×10⁶ m/s","3×10⁸ m/s","340 m/s","3×10⁵ m/s"],1,"真空光速约为3×10⁸ m/s。"],
+["初中","物理","力的国际单位是？",["焦耳","瓦特","牛顿","帕斯卡"],2,"力的单位是牛顿（N）。"],
+["初中","物理","串联电路中，各处电流的关系是？",["逐级减小","逐级增大","与电阻成反比","处处相等"],3,"串联电路电流处处相等。"],
+["初中","物理","照相机镜头成的是什么像？",["倒立、缩小的实像","正立、放大的虚像","倒立、放大的实像","正立、缩小的虚像"],0,"照相机利用凸透镜成倒立、缩小的实像。"],
+["高中","物理","牛顿第二定律的表达式是？",["F=mv","F=ma","F=mgh","F=ma²"],1,"牛顿第二定律：F=ma。"],
+["高中","物理","功的国际单位是？",["牛顿","瓦特","焦耳","安培"],2,"功和能量的单位是焦耳（J）。"],
+["高中","物理","地球表面重力加速度约为？",["1.6 m/s²","3.7 m/s²","25 m/s²","9.8 m/s²"],3,"地球表面g≈9.8 m/s²。"],
+["高中","物理","电场强度的单位是？",["N/C","J/C","A/m","W/m"],0,"电场强度E=F/q，单位N/C。"],
+["初中","化学","水的化学式是？",["HO","H₂O","H₂O₂","OH"],1,"水由2个氢原子和1个氧原子构成：H₂O。"],
+["初中","化学","氧气的化学式是？",["O","O₃","O₂","2O"],2,"氧气分子由2个氧原子构成：O₂。"],
+["初中","化学","pH小于7的溶液呈？",["碱性","中性","无法判断","酸性"],3,"pH<7为酸性，pH=7为中性，pH>7为碱性。"],
+["初中","化学","铁的元素符号是？",["Fe","Ir","F","Pb"],0,"铁的元素符号是Fe。"],
+["高中","化学","NaCl 的名称是？",["氯化钾","氯化钠","碳酸钠","氢氧化钠"],1,"NaCl是氯化钠，即食盐的主要成分。"],
+["高中","化学","阿伏伽德罗常数约为？",["3.14×10²³ mol⁻¹","1.6×10⁻¹⁹ mol⁻¹","6.02×10²³ mol⁻¹","9.8×10²³ mol⁻¹"],2,"Nₐ≈6.02×10²³ mol⁻¹。"],
+["高中","化学","甲烷的化学式是？",["C₂H₆","CO₂","C₂H₄","CH₄"],3,"甲烷是最简单的有机物，化学式CH₄。"],
+["高中","化学","氧化还原反应的本质是？",["电子的转移","氧的得失","颜色变化","气体生成"],0,"氧化还原反应的本质是电子转移（得失或偏移）。"],
+["初中","生物","植物光合作用的主要场所是？",["线粒体","叶绿体","细胞核","液泡"],1,"光合作用在叶绿体中进行。"],
+["初中","生物","DNA 的中文全称是？",["核糖核酸","氨基酸","脱氧核糖核酸","蛋白质"],2,"DNA是脱氧核糖核酸。"],
+["初中","生物","人体最大的器官是？",["肝脏","心脏","肺","皮肤"],3,"皮肤是人体面积最大的器官。"],
+["初中","生物","被称为细胞“能量工厂”的是？",["线粒体","核糖体","高尔基体","细胞壁"],0,"线粒体是细胞呼吸、释放能量的主要场所。"],
+["高中","生物","孟德尔遗传实验主要用的材料是？",["果蝇","豌豆","玉米","小鼠"],1,"孟德尔用豌豆做杂交实验，提出遗传规律。"],
+["高中","生物","ATP 的中文名称是？",["二磷酸腺苷","腺嘌呤","三磷酸腺苷","核苷酸"],2,"ATP是三磷酸腺苷，细胞的直接能源物质。"],
+["高中","生物","绝大多数酶的化学本质是？",["脂质","糖类","核酸","蛋白质"],3,"绝大多数酶是蛋白质，少数是RNA。"],
+["高中","生物","有丝分裂中染色体复制发生在？",["间期","前期","中期","后期"],0,"DNA复制和有关蛋白质合成在间期完成。"],
+["初中","历史","秦朝统一六国是在哪一年？",["公元前221年","公元221年","公元前206年","公元前475年"],0,"公元前221年秦王嬴政统一六国。"],
+["初中","历史","唐朝建立于哪一年？",["581年","618年","690年","907年"],1,"618年李渊建立唐朝。"],
+["初中","历史","鸦片战争爆发于哪一年？",["1839年","1856年","1840年","1894年"],2,"1840年鸦片战争爆发。"],
+["初中","历史","中华人民共和国成立于？",["1945年","1947年","1950年","1949年"],3,"1949年10月1日中华人民共和国成立。"],
+["高中","历史","五四运动发生于哪一年？",["1919年","1911年","1921年","1927年"],0,"1919年5月4日爆发五四运动。"],
+["高中","历史","辛亥革命爆发于哪一年？",["1898年","1911年","1919年","1905年"],1,"1911年武昌起义，辛亥革命爆发。"],
+["高中","历史","第一次世界大战开始于哪一年？",["1905年","1918年","1914年","1939年"],2,"1914年一战爆发，1918年结束。"],
+["高中","历史","西罗马帝国灭亡于哪一年？",["330年","395年","1453年","476年"],3,"476年西罗马帝国灭亡。"],
+["初中","地理","中国最长的河流是？",["黄河","长江","珠江","黑龙江"],1,"长江是中国第一长河。"],
+["初中","地理","地球自转一周约为？",["12小时","365天","24小时","30天"],2,"地球自转周期约为24小时。"],
+["初中","地理","世界最大的大洋是？",["大西洋","印度洋","北冰洋","太平洋"],3,"太平洋是世界最大的大洋。"],
+["初中","地理","赤道周长约为？",["4万千米","1万千米","10万千米","2万千米"],0,"赤道周长约4万千米。"],
+["高中","地理","日本多火山地震，主要是因为位于？",["板块内部","板块交界处","赤道附近","大陆中心"],1,"日本位于亚欧板块与太平洋板块交界处，地壳活跃。"],
+["高中","地理","影响中国夏季降水的主要季风是？",["西北季风","东北季风","东南季风","西南季风"],2,"夏季盛行来自海洋的东南季风，带来降水。"],
+["高中","地理","下列属于暖流的是？",["秘鲁寒流","加利福尼亚寒流","本格拉寒流","日本暖流"],3,"日本暖流（黑潮）是暖流，其余为寒流。"],
+["高中","地理","0°经线又叫？",["本初子午线","赤道","回归线","日界线"],0,"0°经线称本初子午线，通过英国格林尼治。"],
+["初中","政治","我国的根本政治制度是？",["民族区域自治制度","人民代表大会制度","基层群众自治制度","一国两制"],1,"人民代表大会制度是我国根本政治制度。"],
+["初中","政治","我国的根本大法是？",["刑法","民法典","宪法","行政法"],2,"宪法是国家的根本法，具有最高法律效力。"],
+["初中","政治","在我国，受教育是公民的？",["只是权利","只是义务","既非权利也非义务","既是权利也是义务"],3,"受教育既是公民的权利，也是公民的义务。"],
+["初中","政治","社会主义核心价值观国家层面的要求是？",["富强、民主、文明、和谐","自由、平等、公正、法治","爱国、敬业、诚信、友善","富强、自由、爱国、和谐"],0,"国家层面：富强、民主、文明、和谐。"],
+["高中","政治","商品的价值量由什么决定？",["供求关系","社会必要劳动时间","个别劳动时间","使用价值"],1,"商品价值量由生产商品的社会必要劳动时间决定。"],
+["高中","政治","唯物辩证法的实质与核心是？",["质量互变规律","否定之否定规律","对立统一规律","联系的观点"],2,"对立统一规律是唯物辩证法的实质与核心。"],
+["高中","政治","检验真理的唯一标准是？",["权威意见","多数人看法","书本知识","实践"],3,"实践是检验真理的唯一标准。"],
+["高中","政治","我国的政党制度是？",["中国共产党领导的多党合作和政治协商制度","两党制","多党轮流执政","一党专政"],0,"我国实行中国共产党领导的多党合作和政治协商制度。"]
+];
+const app=document.getElementById('app');
+let qs=[],idx=0,score=0,streak=0,bestStreak=0,right=0,startAt=0,timer=null,left=20,answered=false,wrongs=[];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function start(){
+  const junior=shuffle(Q.filter(q=>q[0]==='初中')).slice(0,5);
+  const senior=shuffle(Q.filter(q=>q[0]==='高中')).slice(0,5);
+  qs=shuffle([...junior,...senior]);idx=0;score=0;streak=0;bestStreak=0;right=0;wrongs=[];startAt=Date.now();show();
+}
+function show(){
+  answered=false;left=20;const q=qs[idx];
+  app.innerHTML=`<h1>初高中知识竞赛</h1><div class="sub">第 ${idx+1} / 10 题 · 每题20秒 · 答对100分+速度奖励+连对奖励</div>
+  <div class="meta"><span class="tag">${q[0]}</span><span class="tag">${q[1]}</span><span class="tag">得分 ${score}</span><span class="tag">连对 ${streak}</span><span class="tag">⏱ <span id="t">20</span>秒</span></div>
+  <div class="bar"><i id="bar" style="width:100%"></i></div>
+  <div class="q">${q[2]}</div>
+  ${q[3].map((o,i)=>`<button class="opt" onclick="pick(${i})">${'ABCD'[i]}. ${o}</button>`).join('')}
+  <div class="explain" id="ex"></div>
+  <div class="row"><button class="btn" id="next" style="display:none" onclick="next()">${idx===9?'看结果':'下一题'}</button>
+  <button class="btn btn2" onclick="showWrong()">错题本</button></div>`;
+  clearInterval(timer);
+  timer=setInterval(()=>{left-=0.1;const t=document.getElementById('t'),b=document.getElementById('bar');if(t)t.textContent=Math.max(0,Math.ceil(left));if(b)b.style.width=Math.max(0,left/20*100)+'%';if(left<=0){clearInterval(timer);pick(-1);}},100);
+}
+function pick(i){
+  if(answered)return;answered=true;clearInterval(timer);const q=qs[idx],ok=i===q[4];
+  document.querySelectorAll('.opt').forEach((el,j)=>{el.disabled=true;if(j===q[4])el.classList.add('right');if(j===i&&!ok)el.classList.add('wrong');});
+  let gain=0;
+  if(ok){streak++;bestStreak=Math.max(bestStreak,streak);right++;gain=100+Math.ceil(Math.max(0,left))*5+(streak-1)*20;score+=gain;}
+  else{streak=0;wrongs.push(q);saveWrong(q);}
+  const ex=document.getElementById('ex');ex.style.display='block';
+  ex.innerHTML=(i===-1?'⏰ 时间到！':ok?`✅ 答对了 +${gain} 分`:'❌ 答错了')+`<br>正确答案：${'ABCD'[q[4]]}. ${q[3][q[4]]}<br>${q[5]}`;
+  document.getElementById('next').style.display='inline-block';
+}
+function next(){idx++;idx<10?show():finish();}
+function finish(){
+  const secs=Math.round((Date.now()-startAt)/1000);
+  const best=Math.max(score,+(localStorage.getItem('quizBest')||0));localStorage.setItem('quizBest',best);
+  app.innerHTML=`<h1>🏁 本局结束</h1><div class="sub">初中5题 + 高中5题</div>
+  <div class="stat"><div><b>${score}</b>总分</div><div><b>${right}/10</b>答对 · 正确率 ${right*10}%</div>
+  <div><b>${secs}秒</b>用时</div><div><b>${bestStreak}</b>最高连对</div></div>
+  <p>历史最佳：<b>${best}</b> 分</p>
+  ${wrongs.length?'<h3>本局错题</h3>'+wrongs.map(q=>`<div class="wrong-item"><b>[${q[0]}·${q[1]}]</b> ${q[2]}<br>答案：${'ABCD'[q[4]]}. ${q[3][q[4]]}<br>${q[5]}</div>`).join(''):'<p>🎉 全对！</p>'}
+  <div class="row"><button class="btn" onclick="start()">再来一局</button><button class="btn btn2" onclick="showWrong()">错题本</button></div>`;
+}
+function saveWrong(q){let w=JSON.parse(localStorage.getItem('quizWrong')||'[]');if(!w.some(x=>x[2]===q[2]))w.push(q);localStorage.setItem('quizWrong',JSON.stringify(w));}
+function showWrong(){
+  clearInterval(timer);const w=JSON.parse(localStorage.getItem('quizWrong')||'[]');
+  app.innerHTML=`<h1>📕 错题本</h1><div class="sub">共 ${w.length} 道（保存在本机浏览器）</div>`+
+  (w.length?w.map(q=>`<div class="wrong-item"><b>[${q[0]}·${q[1]}]</b> ${q[2]}<br>答案：${'ABCD'[q[4]]}. ${q[3][q[4]]}<br>${q[5]}</div>`).join(''):'<p>还没有错题。</p>')+
+  `<div class="row"><button class="btn" onclick="start()">开始答题</button>${w.length?'<button class="btn btn2" onclick="localStorage.removeItem(\'quizWrong\');showWrong()">清空错题本</button>':''}</div>`;
+}
+start();
+</script></body></html>
